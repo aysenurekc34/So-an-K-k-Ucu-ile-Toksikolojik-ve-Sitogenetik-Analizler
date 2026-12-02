@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TÜBİTAK 2204-A | Allium Cepa Toksikolojik ve Sitogenetik Analiz</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .microscope-lens {
+            background: radial-gradient(circle, rgba(20,40,20,0.95) 0%, rgba(5,15,5,0.98) 70%, rgba(0,5,0,1) 100%);
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.9), 0 10px 25px rgba(0,0,0,0.3);
+        }
+        /* Ciko Maskot Animasyonları */
+        @keyframes cikoFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1deg); }
+        }
+        @keyframes cikoBlink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        @keyframes cikoCry {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(5px) rotate(-4deg); }
+            50% { transform: translateY(0) rotate(4deg); }
+            75% { transform: translateY(5px) rotate(-2deg); }
+        }
+        @keyframes cikoDragShock {
+            0%, 100% { transform: scale(1.15) rotate(-5deg); }
+            50% { transform: scale(1.2) rotate(5deg); }
+        }
+        @keyframes limbWiggleLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-25deg); }
+        }
+        @keyframes limbWiggleRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(25deg); }
+        }
+        @keyframes tearDrop {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(35px) scale(1.2); opacity: 0; }
+        }
+        @keyframes discoDrop {
+            0% { transform: translateY(-200px) rotate(0deg); opacity: 0; }
+            100% { transform: translateY(0) rotate(360deg); opacity: 1; }
+        }
+        @keyframes discoSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes partyLight1 {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+        @keyframes partyLight2 {
+            0%, 100% { opacity: 0.7; transform: scale(1.2); }
+            50% { opacity: 0.2; transform: scale(1); }
+        }
+        .ciko-floating { animation: cikoFloat 4s ease-in-out infinite; }
+        .ciko-crying { animation: cikoCry 0.4s ease-in-out infinite; }
+        .ciko-dragging-state { animation: cikoDragShock 0.2s ease-in-out infinite; cursor: grabbing !important; }
+        .ciko-dragging-state #left-arm { animation: limbWiggleLeft 0.15s ease-in-out infinite; transform-origin: 100px 200px; }
+        .ciko-dragging-state #right-arm { animation: limbWiggleRight 0.15s ease-in-out infinite; transform-origin: 200px 200px; }
+        .ciko-dragging-state #left-leg { animation: limbWiggleRight 0.15s ease-in-out infinite; transform-origin: 125px 300px; }
+        .ciko-dragging-state #right-leg { animation: limbWiggleLeft 0.15s ease-in-out infinite; transform-origin: 175px 300px; }
+        .ciko-eyes { animation: cikoBlink 5s infinite; transform-origin: center; }
+        .tear { animation: tearDrop 0.8s linear infinite; }
+        .disco-ball-anim { animation: discoDrop 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .disco-spin-anim { animation: discoSpin 4s linear infinite; }
+        .party-beam-1 { animation: partyLight1 1.5s ease-in-out infinite; }
+        .party-beam-2 { animation: partyLight2 1.5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-yellow-50/70 text-amber-950 min-h-screen flex flex-col selection:bg-yellow-400 selection:text-amber-950 relative overflow-x-hidden">
+
+    <!-- Parti / Disko Efekti Katmanı (Doğru Cevapta Aktif Olur) -->
+    <div id="party-layer" class="fixed inset-0 z-30 pointer-events-none overflow-hidden hidden">
+        <div class="absolute -top-20 left-1/4 w-96 h-[800px] bg-pink-500/30 blur-3xl rotate-45 party-beam-1"></div>
+        <div class="absolute -top-20 right-1/4 w-96 h-[800px] bg-cyan-500/30 blur-3xl -rotate-45 party-beam-2"></div>
+        <div class="absolute top-1/3 left-10 w-80 h-80 bg-purple-500/20 blur-3xl party-beam-2"></div>
+        <div class="absolute top-1/3 right-10 w-80 h-80 bg-yellow-400/20 blur-3xl party-beam-1"></div>
+
+        <div id="disco-container" class="absolute top-0 left-1/2 transform -translate-x-1/2 flex flex-col items-center disco-ball-anim">
+            <div class="w-1.5 h-32 bg-zinc-700"></div>
+            <div class="relative w-24 h-24 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-300 to-zinc-600 shadow-2xl border-2 border-zinc-400 overflow-hidden disco-spin-anim">
+                <div class="absolute inset-0 grid grid-cols-4 grid-rows-4 opacity-70">
+                    <div class="border border-zinc-600 bg-zinc-300"></div><div class="border border-zinc-600 bg-zinc-400"></div><div class="border border-zinc-600 bg-zinc-200"></div><div class="border border-zinc-600 bg-zinc-500"></div>
+                    <div class="border border-zinc-600 bg-zinc-400"></div><div class="border border-zinc-600 bg-zinc-200"></div><div class="border border-zinc-600 bg-zinc-500"></div><div class="border border-zinc-600 bg-zinc-300"></div>
+                    <div class="border border-zinc-600 bg-zinc-200"></div><div class="border border-zinc-600 bg-zinc-500"></div><div class="border border-zinc-600 bg-zinc-300"></div><div class="border border-zinc-600 bg-zinc-400"></div>
+                    <div class="border border-zinc-600 bg-zinc-500"></div><div class="border border-zinc-600 bg-zinc-300"></div><div class="border border-zinc-600 bg-zinc-400"></div><div class="border border-zinc-600 bg-zinc-200"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kademeli Su Baskını Katmanı (Yanlış Cevapta Artar, %100'de Ekranı Kaplar) -->
+    <div id="flood-layer" class="fixed inset-x-0 bottom-0 h-0 bg-blue-500/90 backdrop-blur-sm z-20 pointer-events-none transition-all duration-700 flex items-end justify-center pb-12 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-t from-blue-700/95 via-blue-500/60 to-transparent"></div>
+        <div id="flood-message" class="relative z-30 text-white font-black text-xl sm:text-3xl drop-shadow-lg opacity-0 transition-opacity duration-300 text-center px-4">
+            🌊 Ciko ağladıkça sular yükseldi ve tüm ekranı su bastı! 😭
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-yellow-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-yellow-400 to-amber-400 flex items-center justify-center shadow-md text-amber-950 font-black text-xl">
+                    🌱
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-600 bg-yellow-100 px-2.5 py-1 rounded-full">TÜBİTAK 2204-A</span>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-amber-950 tracking-tight">Allium Cepa Analizleri</h1>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 font-medium text-sm text-amber-900">
+                <a href="#proje" class="hover:text-amber-600 transition">Proje Özeti</a>
+                <a href="#yontem" class="hover:text-amber-600 transition">Metodoloji</a>
+                <a href="#simulasyon" class="hover:text-amber-600 transition">Mikroskop Simülatörü</a>
+                <a href="#sinav" class="hover:text-amber-600 transition">Toksikoloji Sınavı</a>
+            </nav>
+            <div>
+                <a href="#simulasyon" class="bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold px-5 py-2.5 rounded-xl shadow-sm transition transform active:scale-95 text-sm">
+                    Simülasyona Git
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden py-16 sm:py-24 bg-gradient-to-b from-yellow-100/80 via-yellow-50 to-amber-50/30 border-b border-yellow-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <span class="inline-flex items-center gap-2 bg-yellow-200/80 border border-yellow-300 text-amber-900 text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-6 shadow-sm">
+                <i class="fa-solid fa-flask-vial text-amber-600"></i> Lise Araştırma Projesi
+            </span>
+            <h1 class="text-4xl sm:text-6xl font-black text-amber-950 tracking-tight max-w-4xl mx-auto leading-tight">
+                Soğan Kök Ucu ile <span class="text-amber-600 underline decoration-yellow-400 decoration-wavy">Toksikolojik ve Sitogenetik</span> Analizler
+            </h1>
+            <p class="mt-6 text-lg sm:text-xl text-amber-900/80 max-w-2xl mx-auto font-normal">
+                Çevresel kirleticilerin ve kimyasal maddelerin bitki hücre bölünmesi üzerindeki mitotik etkilerini ve kromozomal aberasyonlarını inceleyin.
+            </p>
+            <div class="mt-10 flex flex-wrap justify-center gap-4">
+                <a href="#simulasyon" class="bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold px-8 py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-microscope mr-2"></i> Laboratuvar Simülatörü
+                </a>
+                <a href="#yontem" class="bg-white hover:bg-yellow-50 text-amber-900 font-semibold px-8 py-4 rounded-2xl border border-yellow-300 shadow-sm transition">
+                    Yöntemi İncele
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20 w-full">
+
+        <!-- Proje Özeti -->
+        <section id="proje" class="bg-white/90 border border-yellow-200 rounded-3xl p-8 sm:p-12 shadow-sm">
+            <div class="max-w-3xl">
+                <span class="text-amber-600 font-bold text-sm tracking-widest uppercase">Araştırma Amacı</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mt-1 mb-6">Proje Özeti ve Kapsamı</h2>
+                <p class="text-amber-900/90 leading-relaxed text-base sm:text-lg">
+                    <i>Allium cepa</i> (soğan) testleri, çevresel toksikolojide ve sitogenetik araştırmalarda önde gelen standart biyolojik modellerden biridir. Bu projede, farklı konsantrasyonlardaki test solüsyonlarının soğan kök ucu meristem hücrelerindeki mitotik indeks üzerindeki azalıcı etkisi ve kromozom anomalileri detaylıca analiz edilmektedir.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8">
+                    <div class="bg-yellow-50 border border-yellow-200/80 p-6 rounded-2xl">
+                        <div class="text-3xl font-black text-amber-600 mb-2">%99</div>
+                        <div class="font-bold text-amber-950 text-sm">Güvenilir Standardizasyon</div>
+                        <div class="text-xs text-amber-800/80 mt-1">Hızlı sonuç veren ekotoksikolojik model</div>
+                    </div>
+                    <div class="bg-yellow-50 border border-yellow-200/80 p-6 rounded-2xl">
+                        <div class="text-3xl font-black text-amber-600 mb-2">4 Aşama</div>
+                        <div class="font-bold text-amber-950 text-sm">Standart Protokol</div>
+                        <div class="text-xs text-amber-800/80 mt-1">Çimlendirme, Fiksasyon ve Boyama</div>
+                    </div>
+                    <div class="bg-yellow-50 border border-yellow-200/80 p-6 rounded-2xl">
+                        <div class="text-3xl font-black text-amber-600 mb-2">Mitotik</div>
+                        <div class="font-bold text-amber-950 text-sm">İndeks Analizi</div>
+                        <div class="text-xs text-amber-800/80 mt-1">Hücre bölünme hızı hesaplaması</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Metodoloji / Yöntem -->
+        <section id="yontem">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-amber-600 font-bold text-sm tracking-widest uppercase">Uygulama Adımları</span>
+                <h2 class="text-3xl font-black text-amber-950 mt-1">Materyal ve Metot</h2>
+                <p class="text-amber-900/80 mt-2">Laboratuvar ortamında gerçekleştirilen deneysel aşamalar</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white/90 border border-yellow-200 p-6 rounded-3xl shadow-sm relative">
+                    <div class="w-10 h-10 bg-yellow-400 text-amber-950 font-black rounded-xl flex items-center justify-center mb-4 shadow-sm">1</div>
+                    <h3 class="font-extrabold text-amber-950 text-lg mb-2">Temin ve Çimlendirme</h3>
+                    <p class="text-sm text-amber-900/80 leading-relaxed">Sağlıklı <i>Allium cepa</i> soğanları saf su içerisinde köklenmeye bırakılır.</p>
+                </div>
+                <div class="bg-white/90 border border-yellow-200 p-6 rounded-3xl shadow-sm relative">
+                    <div class="w-10 h-10 bg-yellow-400 text-amber-950 font-black rounded-xl flex items-center justify-center mb-4 shadow-sm">2</div>
+                    <h3 class="font-extrabold text-amber-950 text-lg mb-2">Uygulama & Fiksasyon</h3>
+                    <p class="text-sm text-amber-900/80 leading-relaxed">Kök uçları test solüsyonlarında bekletildikten sonra Carnoy solüsyonu ile fikse edilir.</p>
+                </div>
+                <div class="bg-white/90 border border-yellow-200 p-6 rounded-3xl shadow-sm relative">
+                    <div class="w-10 h-10 bg-yellow-400 text-amber-950 font-black rounded-xl flex items-center justify-center mb-4 shadow-sm">3</div>
+                    <h3 class="font-extrabold text-amber-950 text-lg mb-2">Hidroliz ve Boyama</h3>
+                    <p class="text-sm text-amber-900/80 leading-relaxed">1N HCl ile hidrolize edilen kökler Aseto-Orsein ile boyanarak kromozomlar belirginleştirilir.</p>
+                </div>
+                <div class="bg-white/90 border border-yellow-200 p-6 rounded-3xl shadow-sm relative">
+                    <div class="w-10 h-10 bg-yellow-400 text-amber-950 font-black rounded-xl flex items-center justify-center mb-4 shadow-sm">4</div>
+                    <h3 class="font-extrabold text-amber-950 text-lg mb-2">Mikroskop İncelemesi</h3>
+                    <p class="text-sm text-amber-900/80 leading-relaxed">Işık mikroskobunda mitotik indeks hesaplanır ve aberasyonlar kaydedilir.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- İnteraktif Mikroskop Simülatörü -->
+        <section id="simulasyon" class="bg-white/95 border border-yellow-200 rounded-3xl p-6 sm:p-10 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 pb-6 border-b border-yellow-100">
+                <div>
+                    <span class="text-amber-600 font-bold text-sm tracking-widest uppercase">İnteraktif Laboratuvar</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mt-1">Mitotik İndeks Mikroskop Simülatörü</h2>
+                    <p class="text-amber-900/80 text-sm mt-1">Farklı konsantrasyonlardaki test dozlarını seçerek hücre bölünmesine etkisini gözlemleyin.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setDose('control')" id="btn-control" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-yellow-400 text-amber-950 shadow-sm transition">Kontrol (0 ppm)</button>
+                    <button onclick="setDose('low')" id="btn-low" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-yellow-50 text-amber-900 border border-yellow-200 hover:bg-yellow-100 transition">Düşük (25 ppm)</button>
+                    <button onclick="setDose('mid')" id="btn-mid" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-yellow-50 text-amber-900 border border-yellow-200 hover:bg-yellow-100 transition">Orta (100 ppm)</button>
+                    <button onclick="setDose('high')" id="btn-high" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-yellow-50 text-amber-900 border border-yellow-200 hover:bg-yellow-100 transition">Yüksek (250 ppm)</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 flex flex-col items-center">
+                    <div class="relative w-full max-w-[440px] aspect-square rounded-full microscope-lens border-8 border-amber-950/20 overflow-hidden flex items-center justify-center p-6 shadow-inner">
+                        <div id="microscope-view" class="w-full h-full relative flex items-center justify-center"></div>
+                        <div class="absolute inset-0 pointer-events-none border border-green-500/20 rounded-full flex items-center justify-center">
+                            <div class="w-full h-[1px] bg-green-500/15"></div>
+                            <div class="absolute h-full w-[1px] bg-green-500/15"></div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-amber-800/80 mt-3 font-medium"><i class="fa-solid fa-eye mr-1"></i> 400x Büyütme Alanı (Meristematik Bölge)</span>
+                </div>
+
+                <div class="lg:col-span-5 bg-yellow-50/80 border border-yellow-200/80 rounded-2xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div>
+                        <h3 id="info-title" class="text-xl font-black text-amber-950 mb-2">Kontrol Grubu (Saf Su)</h3>
+                        <p id="info-desc" class="text-sm text-amber-900/90 leading-relaxed">
+                            Standart koşullarda yetiştirilen kök uçlarında hücre döngüsü normal hızında ilerler.
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-white p-4 rounded-xl border border-yellow-200/60 shadow-sm">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-bold text-amber-950">Mitotik İndeks (MI):</span>
+                                <span id="stat-mi" class="font-black text-amber-600">%12.4</span>
+                            </div>
+                            <div class="w-full bg-yellow-100 h-2.5 rounded-full overflow-hidden">
+                                <div id="bar-mi" class="bg-yellow-500 h-full rounded-full transition-all duration-500" style="width: 62%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-yellow-200/60 shadow-sm">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-bold text-amber-950">Anomali Oranı:</span>
+                                <span id="stat-ab" class="font-black text-red-600">%0.8</span>
+                            </div>
+                            <div class="w-full bg-yellow-100 h-2.5 rounded-full overflow-hidden">
+                                <div id="bar-ab" class="bg-red-500 h-full rounded-full transition-all duration-500" style="width: 8%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-amber-800 bg-white/60 p-3.5 rounded-xl border border-yellow-200">
+                        <b>Formül:</b> Mitotik İndeks = (Mitoz Hücre Sayısı / Toplam Hücre Sayısı) × 100
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toksikoloji Bilgi Sınavı -->
+        <section id="sinav" class="bg-white/95 border border-yellow-200 rounded-3xl p-8 sm:p-12 shadow-sm">
+            <div class="max-w-2xl mx-auto text-center mb-10">
+                <span class="text-amber-600 font-bold text-sm tracking-widest uppercase">Kendini Sına</span>
+                <h2 class="text-3xl font-black text-amber-950 mt-1">Toksikoloji & Sitogenetik Bilgi Sınavı</h2>
+                <p class="text-amber-900/80 text-sm mt-2">Doğru cevaplarda disko topu iner; yanlış cevaplarda su kademeli yükselerek tüm ekranı doldurur!</p>
+            </div>
+
+            <div id="quiz-container" class="max-w-2xl mx-auto bg-yellow-50/80 border border-yellow-200 p-6 sm:p-8 rounded-3xl shadow-sm">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="quiz-progress" class="text-xs font-bold text-amber-700 bg-yellow-200/80 px-3 py-1 rounded-full">Soru 1 / 4</span>
+                    <span id="quiz-score" class="text-xs font-bold text-amber-900">Skor: 0</span>
+                </div>
+                <h3 id="quiz-question" class="text-lg sm:text-xl font-extrabold text-amber-950 mb-6"></h3>
+                <div id="quiz-options" class="space-y-3"></div>
+                <div id="quiz-feedback" class="mt-6 hidden p-4 rounded-xl text-sm font-semibold text-center"></div>
+                <div class="mt-6 flex justify-between items-center">
+                    <button id="reset-flood-btn" onclick="resetFlood()" class="hidden bg-blue-500 hover:bg-blue-600 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">
+                        <i class="fa-solid fa-water mr-1"></i> Suyu Temizle & Yeniden Dene
+                    </button>
+                    <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold px-6 py-2.5 rounded-xl shadow-sm transition ml-auto">
+                        Sonraki Soru <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-amber-950 text-yellow-100 py-12 mt-20 border-t border-amber-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+            <div>
+                <div class="font-extrabold text-lg text-white">TÜBİTAK 2204-A Lise Araştırma Projesi</div>
+                <p class="text-xs text-yellow-300/80 mt-1">Allium Cepa Kök Ucu Toksikolojik ve Sitogenetik Analiz Portalı</p>
+            </div>
+            <div class="text-xs text-yellow-300/70">
+                © 2026 Tüm Hakları Saklıdır. Bilimsel Araştırma Kulübü.
+            </div>
+        </div>
+    </footer>
+
+    <!-- SÜRÜKLENEBİLİR CIKO MASKOT -->
+    <div id="ciko-wrapper" class="fixed z-40 flex flex-col items-end pointer-events-none select-none" style="bottom: 30px; right: 30px;">
+        <div id="ciko-speech-bubble" class="pointer-events-auto bg-white border-2 border-yellow-300 text-amber-950 px-5 py-4 rounded-3xl shadow-xl max-w-xs mb-3 relative transition-all duration-300">
+            <button onclick="toggleSpeechBubble()" class="absolute -top-2 -left-2 bg-yellow-200 hover:bg-yellow-300 text-amber-900 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow-sm transition">×</button>
+            <p id="ciko-speech-text" class="text-xs sm:text-sm font-medium leading-relaxed pr-2">
+                Selam! Ben <b>Ciko</b> 🐔 Sürükleyerek beni istediğin yere taşıyabilirsin!
+            </p>
+            <div class="mt-2.5 pt-2 border-t border-yellow-100 flex items-center justify-between">
+                <button onclick="toggleSpeechSound()" id="speech-sound-btn" class="text-[11px] font-bold text-amber-700 bg-yellow-50 hover:bg-yellow-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1.5">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i> <span id="sound-text">Ses Açık</span>
+                </button>
+                <span class="text-[10px] text-amber-700 font-bold uppercase tracking-wider">Asistan Ciko</span>
+            </div>
+            <div class="absolute -bottom-2 right-8 w-4 h-4 bg-white border-b-2 border-r-2 border-yellow-300 transform rotate-45"></div>
+        </div>
+
+        <div id="ciko-character-container" class="pointer-events-auto cursor-grab ciko-floating transition-transform duration-300 hover:scale-105">
+            <svg id="ciko-svg" viewBox="0 0 300 350" class="w-56 h-64 sm:w-64 sm:h-72 filter drop-shadow-2xl">
+                <ellipse cx="150" cy="220" rx="75" ry="85" fill="#FACC15" stroke="#CA8A04" stroke-width="3"/>
+                <g id="left-arm"><path d="M 85 200 Q 115 250 150 240" fill="none" stroke="#CA8A04" stroke-width="8" stroke-linecap="round"/></g>
+                <g id="right-arm"><path d="M 215 200 Q 185 250 150 240" fill="none" stroke="#CA8A04" stroke-width="8" stroke-linecap="round"/></g>
+                <path d="M 110 200 Q 150 240 190 200 Q 150 220 110 200 Z" fill="#FEF08A" opacity="0.6"/>
+
+                <circle cx="150" cy="115" r="70" fill="#FACC15" stroke="#CA8A04" stroke-width="3"/>
+                <path d="M 140 45 Q 150 25 160 45 Q 150 35 140 45 Z" fill="#EAB308" stroke="#CA8A04" stroke-width="2"/>
+
+                <g id="left-leg"><path d="M 125 300 L 125 330 M 110 330 L 140 330" stroke="#EA580C" stroke-width="5" stroke-linecap="round"/></g>
+                <g id="right-leg"><path d="M 175 300 L 175 330 M 160 330 L 190 330" stroke="#EA580C" stroke-width="5" stroke-linecap="round"/></g>
+
+                <circle cx="120" cy="110" r="32" fill="none" stroke="#18181B" stroke-width="6"/>
+                <circle cx="180" cy="110" r="32" fill="none" stroke="#18181B" stroke-width="6"/>
+                <line x1="152" y1="110" x2="148" y2="110" stroke="#18181B" stroke-width="6"/>
+
+                <g class="ciko-eyes" id="ciko-eyeballs">
+                    <circle cx="120" cy="110" r="24" fill="#38BDF8"/>
+                    <circle cx="120" cy="110" r="14" fill="#0369A1"/>
+                    <circle cx="120" cy="110" r="6" fill="#0F172A"/>
+                    <circle cx="113" cy="103" r="5" fill="#FFFFFF"/>
+                    <circle cx="126" cy="116" r="2" fill="#FFFFFF"/>
+
+                    <circle cx="180" cy="110" r="24" fill="#38BDF8"/>
+                    <circle cx="180" cy="110" r="14" fill="#0369A1"/>
+                    <circle cx="180" cy="110" r="6" fill="#0F172A"/>
+                    <circle cx="173" cy="103" r="5" fill="#FFFFFF"/>
+                    <circle cx="186" cy="116" r="2" fill="#FFFFFF"/>
+                </g>
+
+                <path id="ciko-beak" d="M 135 130 Q 150 120 165 130 Q 150 155 135 130 Z" fill="#F97316" stroke="#C2410C" stroke-width="2"/>
+                
+                <g id="ciko-tears" class="hidden">
+                    <circle cx="110" cy="140" r="5" fill="#38BDF8" class="tear"/>
+                    <circle cx="190" cy="140" r="5" fill="#38BDF8" class="tear" style="animation-delay: 0.4s"/>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <!-- JavaScript Kodları -->
+    <script>
+        const cikoWrapper = document.getElementById('ciko-wrapper');
+        let isDragging = false;
+        let startX, startY, initialLeft, initialBottom;
+
+        cikoWrapper.addEventListener('mousedown', startDrag);
+        cikoWrapper.addEventListener('touchstart', startDrag, {passive: true});
+
+        function startDrag(e) {
+            isDragging = true;
+            const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+            
+            startX = clientX;
+            startY = clientY;
+            
+            const rect = cikoWrapper.getBoundingClientRect();
+            initialLeft = rect.left;
+            initialBottom = window.innerHeight - rect.bottom;
+            
+            cikoWrapper.style.bottom = 'auto';
+            cikoWrapper.style.right = 'auto';
+            cikoWrapper.style.left = `${initialLeft}px`;
+            cikoWrapper.style.top = `${rect.top}px`;
+
+            const charContainer = document.getElementById('ciko-character-container');
+            charContainer.classList.add('ciko-dragging-state');
+            charContainer.classList.remove('ciko-floating');
+
+            document.getElementById('ciko-eyeballs').innerHTML = `
+                <circle cx="120" cy="110" r="26" fill="#FFFFFF" stroke="#000" stroke-width="2"/>
+                <circle cx="120" cy="110" r="8" fill="#000000"/>
+                <circle cx="180" cy="110" r="26" fill="#FFFFFF" stroke="#000" stroke-width="2"/>
+                <circle cx="180" cy="110" r="8" fill="#000000"/>
+            `;
+            document.getElementById('ciko-beak').setAttribute('d', 'M 135 125 Q 150 100 165 125 Q 150 165 135 125 Z');
+            document.getElementById('ciko-speech-text').innerHTML = "Eyvah! Nereye götürüyorsun beni?! 😱";
+
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag, {passive: true});
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        function drag(e) {
+            if (!isDragging) return;
+            const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+            
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+
+            cikoWrapper.style.left = `${initialLeft + dx}px`;
+            cikoWrapper.style.top = `${window.innerHeight - rectBottom_calc(initialBottom, dy)}px`;
+        }
+
+        function rectBottom_calc(initB, dy) {
+            return window.innerHeight - (cikoWrapper.offsetTop + dy);
+        }
+
+        function stopDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            const charContainer = document.getElementById('ciko-character-container');
+            charContainer.classList.remove('ciko-dragging-state');
+            charContainer.classList.add('ciko-floating');
+
+            document.getElementById('ciko-eyeballs').innerHTML = `
+                <circle cx="120" cy="110" r="24" fill="#38BDF8"/><circle cx="120" cy="110" r="14" fill="#0369A1"/><circle cx="120" cy="110" r="6" fill="#0F172A"/><circle cx="113" cy="103" r="5" fill="#FFFFFF"/><circle cx="126" cy="116" r="2" fill="#FFFFFF"/>
+                <circle cx="180" cy="110" r="24" fill="#38BDF8"/><circle cx="180" cy="110" r="14" fill="#0369A1"/><circle cx="180" cy="110" r="6" fill="#0F172A"/><circle cx="173" cy="103" r="5" fill="#FFFFFF"/><circle cx="186" cy="116" r="2" fill="#FFFFFF"/>
+            `;
+            document.getElementById('ciko-beak').setAttribute('d', 'M 135 130 Q 150 120 165 130 Q 150 155 135 130 Z');
+            document.getElementById('ciko-speech-text').innerHTML = "Uf, atlattık! Sürüklemeyi bıraktın. 😅";
+
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('touchmove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+
+        const doseData = {
+            control: {
+                title: "Kontrol Grubu (Saf Su)",
+                desc: "Standart koşullarda yetiştirilen kök uçlarında hücre döngüsü tamamen normaldir.",
+                mi: 14.5, miWidth: "72%", ab: 0.6, abWidth: "6%",
+                cells: [
+                    {type: 'interphase', color: 'bg-emerald-800'}, {type: 'prophase', color: 'bg-emerald-600'},
+                    {type: 'interphase', color: 'bg-emerald-800'}, {type: 'metaphase', color: 'bg-green-500'}
+                ]
+            },
+            low: {
+                title: "Düşük Doz Toksik Madde (25 ppm)",
+                desc: "Hafif düzeyde stres faktörü gözlenir. Mitotik indeks hafifçe düşmeye başlar.",
+                mi: 10.2, miWidth: "51%", ab: 3.2, abWidth: "22%",
+                cells: [
+                    {type: 'interphase', color: 'bg-emerald-800'}, {type: 'aberrant', color: 'bg-amber-600', label: 'Mikronükleus'}
+                ]
+            },
+            mid: {
+                title: "Orta Doz Toksik Madde (100 ppm)",
+                desc: "Mitotik bölünmede belirgin yavaşlama ve anafaz köprüleri görülür.",
+                mi: 6.4, miWidth: "32%", ab: 8.5, abWidth: "55%",
+                cells: [
+                    {type: 'interphase', color: 'bg-emerald-900'}, {type: 'aberrant', color: 'bg-red-600', label: 'Anafaz Köprüsü'}
+                ]
+            },
+            high: {
+                title: "Yüksek Doz Toksik Madde (250 ppm)",
+                desc: "Hücre bölünmesi neredeyse tamamen durmuştur.",
+                mi: 2.1, miWidth: "12%", ab: 19.8, abWidth: "92%",
+                cells: [
+                    {type: 'interphase', color: 'bg-emerald-950'}, {type: 'aberrant', color: 'bg-red-600', label: 'Yoğun Anomali'}
+                ]
+            }
+        };
+
+        function setDose(doseKey) {
+            ['control', 'low', 'mid', 'high'].forEach(key => {
+                const btn = document.getElementById(`btn-${key}`);
+                btn.className = key === doseKey ? "px-4 py-2.5 rounded-xl text-sm font-bold bg-yellow-400 text-amber-950 shadow-sm transition" : "px-4 py-2.5 rounded-xl text-sm font-bold bg-yellow-50 text-amber-900 border border-yellow-200 hover:bg-yellow-100 transition";
+            });
+
+            const data = doseData[doseKey];
+            document.getElementById('info-title').innerText = data.title;
+            document.getElementById('info-desc').innerText = data.desc;
+            document.getElementById('stat-mi').innerText = `%${data.mi}`;
+            document.getElementById('bar-mi').style.width = data.miWidth;
+            document.getElementById('stat-ab').innerText = `%${data.ab}`;
+            document.getElementById('bar-ab').style.width = data.abWidth;
+
+            const view = document.getElementById('microscope-view');
+            view.innerHTML = '';
+            data.cells.forEach((cell) => {
+                const el = document.createElement('div');
+                const size = Math.floor(Math.random() * 20) + 40;
+                el.className = `absolute rounded-full border border-green-400/40 ${cell.color} flex items-center justify-center text-[9px] text-white font-bold shadow-md`;
+                el.style.width = `${size}px`;
+                el.style.height = `${size}px`;
+                el.style.top = `${Math.random() * 70 + 15}%`;
+                el.style.left = `${Math.random() * 70 + 15}%`;
+                if (cell.label) {
+                    el.innerHTML = `<span class="bg-black/60 px-1 rounded text-[8px] scale-90">${cell.label}</span>`;
+                } else {
+                    el.innerHTML = `<div class="w-2.5 h-2.5 rounded-full bg-white/40"></div>`;
+                }
+                view.appendChild(el);
+            });
+        }
+
+        let isSoundMuted = false;
+        function toggleSpeechSound() {
+            isSoundMuted = !isSoundMuted;
+            document.getElementById('sound-icon').className = isSoundMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+            document.getElementById('sound-text').innerText = isSoundMuted ? "Ses Kapalı" : "Ses Açık";
+        }
+
+        function toggleSpeechBubble() {
+            document.getElementById('ciko-speech-bubble').classList.toggle('hidden');
+        }
+
+        const quizData = [
+            {
+                question: "Allium cepa testinde kök uçlarının meristematik bölgesinin incelenmesindeki temel amaç nedir?",
+                options: [
+                    "Soğanın tat oranını ölçmek",
+                    "Hücre bölünmesi (mitotik indeks) ve kromozom anomalilerini incelemek",
+                    "Soğanın su ihtiyacını belirlemek",
+                    "Kök boyunu uzatmak"
+                ],
+                correct: 1
+            },
+            {
+                question: "Mitotik indeks (MI) formülü aşağıdakilerden hangisidir?",
+                options: [
+                    "(Toplam Hücre / Mitoz Hücre) × 100",
+                    "(Mitoz Evresindeki Hücre Sayısı / Toplam Hücre Sayısı) × 100",
+                    "Mitoz Hücre Sayısı - İnterfaz Hücre Sayısı",
+                    "Kök Boyu / Gün Sayısı"
+                ],
+                correct: 1
+            },
+            {
+                question: "Aseto-Orsein boyası laboratuvar ortamında ne amaçla kullanılır?",
+                options: [
+                    "Kökü boyayıp yeşil renk vermek",
+                    "Hücre duvarını eritmek",
+                    "Kromozomları ve çekirdek yapısını belirgin şekilde boyamak",
+                    "Çözeltinin pH değerini dengelemek"
+                ],
+                correct: 2
+            },
+            {
+                question: "Yüksek toksik dozlarda soğan kök uçlarında en sık rastlanan sitogenetik anomali hangisidir?",
+                options: [
+                    "Kromozom sayısının 100'e çıkması",
+                    "Anafaz köprüleri ve mikronükleus oluşumu",
+                    "Köklerin çiçek açması",
+                    "Hücrelerin hızla çoğalması"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let score = 0;
+        let floodLevel = 0; // %25, %50, %75, %100
+
+        function loadQuiz() {
+            if (currentQuizIndex >= quizData.length) {
+                document.getElementById('quiz-container').innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-5xl mb-4">🌟</div>
+                        <h3 class="text-2xl font-black text-amber-950 mb-2">Harika İş Çıkardın!</h3>
+                        <p class="text-amber-900 mb-6">Toplam Skorun: <b>${score} / ${quizData.length}</b></p>
+                        <button onclick="restartQuiz()" class="bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold px-6 py-3 rounded-xl shadow-sm transition">
+                            Tekrar Başla
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = quizData[currentQuizIndex];
+            document.getElementById('quiz-progress').innerText = `Soru ${currentQuizIndex + 1} / ${quizData.length}`;
+            document.getElementById('quiz-score').innerText = `Skor: ${score}`;
+            document.getElementById('quiz-question').innerText = q.question;
+
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border border-yellow-200 bg-white hover:bg-yellow-100/70 text-amber-950 font-medium text-sm transition shadow-sm";
+                btn.innerText = opt;
+                btn.onclick = () => selectQuizOption(idx, q.correct);
+                optionsDiv.appendChild(btn);
+            });
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function selectQuizOption(selected, correct) {
+            const options = document.getElementById('quiz-options').children;
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+
+            for (let btn of options) btn.disabled = true;
+
+            const cikoChar = document.getElementById('ciko-character-container');
+            const speechText = document.getElementById('ciko-speech-text');
+
+            if (selected === correct) {
+                score++;
+                document.getElementById('quiz-score').innerText = `Skor: ${score}`;
+                options[selected].className = "w-full text-left p-4 rounded-xl border border-green-300 bg-green-50 text-green-900 font-bold text-sm shadow-sm";
+                feedback.className = "mt-6 p-4 rounded-xl text-sm font-bold text-center bg-green-100 text-green-800 border border-green-200";
+                feedback.innerHTML = "Tebrikler! Doğru cevap! 🌟";
+                
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                speechText.innerHTML = "Harika! Doğru bildin, parti zamanı! 💖✨";
+                
+                document.getElementById('party-layer').classList.remove('hidden');
+                document.getElementById('quiz-next-btn').classList.remove('hidden');
+            } else {
+                options[selected].className = "w-full text-left p-4 rounded-xl border border-red-300 bg-red-50 text-red-900 font-bold text-sm shadow-sm";
+                options[correct].className = "w-full text-left p-4 rounded-xl border border-green-300 bg-green-50 text-green-900 font-bold text-sm shadow-sm";
+                feedback.className = "mt-6 p-4 rounded-xl text-sm font-bold text-center bg-red-100 text-red-800 border border-red-200";
+                
+                // Kademeli artış: %25 -> %50 -> %75 -> %100 (Tüm ekran)
+                floodLevel = Math.min(floodLevel + 25, 100);
+                const floodLayer = document.getElementById('flood-layer');
+                floodLayer.style.height = `${floodLevel}%`;
+                
+                if (floodLevel === 100) {
+                    document.getElementById('flood-message').style.opacity = '1';
+                }
+
+                feedback.innerHTML = `Yanlış cevap! Ciko ağlıyor, su seviyesi yükseliyor (%${floodLevel})! 😭`;
+
+                cikoChar.classList.remove('ciko-floating');
+                cikoChar.classList.add('ciko-crying');
+                document.getElementById('ciko-tears').classList.remove('hidden');
+                speechText.innerHTML = `Hüaağ! Yanlış bildin, sular yükseliyor! (%${floodLevel}) 😭😭`;
+
+                document.getElementById('reset-flood-btn').classList.remove('hidden');
+                document.getElementById('quiz-next-btn').classList.remove('hidden');
+            }
+        }
+
+        function resetFlood() {
+            floodLevel = 0;
+            const floodLayer = document.getElementById('flood-layer');
+            floodLayer.style.height = '0%';
+            document.getElementById('flood-message').style.opacity = '0';
+            document.getElementById('reset-flood-btn').classList.add('hidden');
+
+            const cikoChar = document.getElementById('ciko-character-container');
+            cikoChar.classList.remove('ciko-crying');
+            cikoChar.classList.add('ciko-floating');
+            document.getElementById('ciko-tears').classList.add('hidden');
+            document.getElementById('ciko-speech-text').innerHTML = "Sular tahliye edildi! Haydi devam edelim. 🐔";
+        }
+
+        function nextQuizQuestion() {
+            document.getElementById('party-layer').classList.add('hidden');
+            currentQuizIndex++;
+            loadQuiz();
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            score = 0;
+            floodLevel = 0;
+            document.getElementById('flood-layer').style.height = '0%';
+            document.getElementById('party-layer').classList.add('hidden');
+            document.getElementById('flood-message').style.opacity = '0';
+            loadQuiz();
+        }
+
+        window.onload = function() {
+            setDose('control');
+            loadQuiz();
+        };
+    </script>
+</body>
+</html>
